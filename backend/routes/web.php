@@ -15,14 +15,14 @@ Route::get('/', function () {
 // Admin Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     
-    // Guest Admin Routes
-    Route::middleware('guest')->group(function () {
+    // Guest Admin Routes - Specified 'guest:admin' guard
+    Route::middleware('guest:admin')->group(function () {
         Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
         Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
     });
 
-    // Authenticated Admin Routes
-    Route::middleware('admin')->group(function () {
+    // Authenticated Admin Routes - Specified 'auth:admin' guard (or your custom admin middleware)
+    Route::middleware('auth:admin')->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

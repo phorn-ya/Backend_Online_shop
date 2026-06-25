@@ -20,7 +20,7 @@ class AdminAuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (!Auth::attempt($validated)) {
+        if (!Auth::guard('admin')->attempt($validated)) {
             return back()
                 ->withErrors(['email' => 'Invalid email or password.'])
                 ->onlyInput('email');
@@ -28,10 +28,11 @@ class AdminAuthController extends Controller
 
         $request->session()->regenerate();
 
-        $user = Auth::user();
+        $user = Auth::guard('admin')->user();
 
         if ($user->role !== 'admin') {
-            Auth::logout();
+            Auth::guard('admin')->logout();
+
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -40,16 +41,16 @@ class AdminAuthController extends Controller
                 ->onlyInput('email');
         }
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->route('admin.dashboard');
     }
 
-    public function logout(Request $request)
-    {
-        Auth::logout();
+   public function logout(Request $request)
+{
+    Auth::guard('admin')->logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login')->with('success', 'Logged out successfully.');
-    }
+    return redirect()->route('admin.login')->with('Logout successfully');
+}
 }
