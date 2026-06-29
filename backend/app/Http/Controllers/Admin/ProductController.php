@@ -31,12 +31,15 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'description' => 'required|string',
             'image' => 'nullable|image|max:2048',
+            'image_url' => 'nullable|url|max:2048',
         ]);
 
-        $data = $request->except('image');
+        $data = $request->except(['image', 'image_url']);
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('products', 'public');
+        } elseif ($request->filled('image_url')) {
+            $data['image'] = $request->input('image_url');
         }
 
         Product::create($data);
@@ -59,15 +62,21 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'description' => 'required|string',
             'image' => 'nullable|image|max:2048',
+            'image_url' => 'nullable|url|max:2048',
         ]);
 
-        $data = $request->except('image');
+        $data = $request->except(['image', 'image_url']);
 
         if ($request->hasFile('image')) {
-            if ($product->image) {
+            if ($product->image && !str_starts_with($product->image, 'http')) {
                 Storage::disk('public')->delete($product->image);
             }
             $data['image'] = $request->file('image')->store('products', 'public');
+        } elseif ($request->filled('image_url')) {
+            if ($product->image && !str_starts_with($product->image, 'http')) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $data['image'] = $request->input('image_url');
         }
 
         $product->update($data);
@@ -77,7 +86,7 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        if ($product->image) {
+        if ($product->image && !str_starts_with($product->image, 'http')) {
             Storage::disk('public')->delete($product->image);
         }
         $product->delete();

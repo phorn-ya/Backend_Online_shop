@@ -16,7 +16,7 @@ class ProductResource extends JsonResource
             'price' => (float) $this->price,
             'stock' => $this->stock,
             'image' => $this->image,
-            'image_url' => $this->image ? asset('storage/'.$this->image) : null,
+            'image_url' => $this->image ? (str_starts_with($this->image, 'http') ? $this->image : asset('storage/'.$this->image)) : null,
             'category' => new CategoryResource($this->whenLoaded('category')),
             'reviews' => $this->whenLoaded('reviews', fn () => $this->reviews->map(fn ($review) => [
                 'id' => $review->id,

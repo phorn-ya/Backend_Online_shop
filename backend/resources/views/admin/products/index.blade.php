@@ -26,7 +26,11 @@
                         <tr>
                             <td>
                                 @if ($product->image)
-                                    <img class="thumb" src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}">
+                                    @php
+                                        $isUrl = str_starts_with($product->image, 'http');
+                                        $imageSrc = $isUrl ? $product->image : asset('storage/'.$product->image);
+                                    @endphp
+                                    <img class="thumb" src="{{ $imageSrc }}" alt="{{ $product->name }}">
                                 @else
                                     <span class="muted">No image</span>
                                 @endif

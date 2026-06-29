@@ -29,10 +29,19 @@
     <textarea class="form-control" id="description" name="description" rows="6" required>{{ old('description', $product->description ?? '') }}</textarea>
 </div>
 <div class="form-group">
-    <label class="form-label" for="image">Image</label>
+    <label class="form-label" for="image">Image (Upload File)</label>
     <input class="form-control" id="image" name="image" type="file" accept="image/*">
+    <small class="form-text text-muted" style="display: block; margin-top: 0.25rem; font-size: 0.875em; color: #6c757d;">You can upload a file or provide an image URL below.</small>
+</div>
+<div class="form-group">
+    <label class="form-label" for="image_url">Image URL</label>
+    <input class="form-control" id="image_url" name="image_url" type="url" value="{{ old('image_url', (isset($product) && str_starts_with($product->image ?? '', 'http')) ? $product->image : '') }}" placeholder="https://example.com/image.jpg">
     @if (isset($product) && $product->image)
-        <img class="thumb mt-2" src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}">
+        @php
+            $isUrl = str_starts_with($product->image, 'http');
+            $imageSrc = $isUrl ? $product->image : asset('storage/'.$product->image);
+        @endphp
+        <img class="thumb mt-2" src="{{ $imageSrc }}" alt="{{ $product->name }}">
     @endif
 </div>
 <div class="d-flex gap-2">
